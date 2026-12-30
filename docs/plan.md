@@ -15,7 +15,7 @@ Chứng minh các giả định rủi ro nhất trước khi viết nhiều code
 
 | Việc | Nội dung | Phụ thuộc | Trạng thái |
 |---|---|---|---|
-| [T01](tasks/T01-khung-du-an.md) | Khung dự án Go và CI | – | 🔄 |
+| [T01](tasks/T01-khung-du-an.md) | Khung dự án Go và CI | – | ✅ |
 | [T02](tasks/T02-moi-truong-kind.md) | Môi trường thử trên kind | T01 | ⬜ |
 | [T03](tasks/T03-kiem-chung-mcp.md) | Kiểm chứng hai MCP server có sẵn | T02 | ⬜ |
 | [T04](tasks/T04-kiem-chung-lop-chan.md) | Kiểm chứng lớp chặn của Kubernetes | T02 | ⬜ |

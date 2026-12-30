@@ -20,6 +20,6 @@ Có repo Go build, test và đóng image được, để mọi việc sau chỉ 
 
 ## Xong khi
 
-- [ ] CI xanh trên một pull request mẫu.
-- [ ] Chạy image với `controller --help` và `analyst --help` ra đúng nội dung.
-- [ ] Image chuẩn dưới 100 MB.
+- [x] CI xanh ([lần chạy ngày 2026-12-30](https://github.com/buoi5roi8/sre-agent/actions/runs/52733008807), chạy khi push vì chưa mở pull request).
+- [x] Chạy image với `controller --help` và `analyst --help` ra đúng nội dung.
+- [x] Image chuẩn dưới 100 MB (đo được 16 MB).
