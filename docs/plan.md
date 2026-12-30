@@ -1,6 +1,6 @@
 # Kế hoạch
 
-31 việc, chia 6 mốc. Mỗi việc là một file riêng có mục tiêu, phạm vi và điều kiện xong, đủ nhỏ để gói trong một pull request.
+32 việc, chia 6 mốc. Mỗi việc là một file riêng có mục tiêu, phạm vi và điều kiện xong, đủ nhỏ để gói trong một pull request.
 
 **Ba quy tắc của kế hoạch:**
 1. Không cấp quyền ghi trên prod trước khi xong M4. Sửa được mà chưa theo dõi và rollback được thì chưa an toàn.
@@ -15,7 +15,7 @@ Chứng minh các giả định rủi ro nhất trước khi viết nhiều code
 
 | Việc | Nội dung | Phụ thuộc | Trạng thái |
 |---|---|---|---|
-| [T01](tasks/T01-khung-du-an.md) | Khung dự án Go và CI | – | ⬜ |
+| [T01](tasks/T01-khung-du-an.md) | Khung dự án Go và CI | – | 🔄 |
 | [T02](tasks/T02-moi-truong-kind.md) | Môi trường thử trên kind | T01 | ⬜ |
 | [T03](tasks/T03-kiem-chung-mcp.md) | Kiểm chứng hai MCP server có sẵn | T02 | ⬜ |
 | [T04](tasks/T04-kiem-chung-lop-chan.md) | Kiểm chứng lớp chặn của Kubernetes | T02 | ⬜ |
@@ -43,12 +43,13 @@ Tìm nguyên nhân kèm bằng chứng đã kiểm lại. **Xong mốc này là 
 |---|---|---|---|
 | [T13](tasks/T13-cong-mcp.md) | Cổng MCP | T03 | ⬜ |
 | [T14](tasks/T14-lop-ai-claude-api.md) | Lớp AI và adapter Claude API | T05, T13 | ⬜ |
-| [T15](tasks/T15-subagent.md) | Bốn subagent và agent chính | T12, T14 | ⬜ |
+| [T15](tasks/T15-subagent.md) | Bốn subagent và agent chính | T12, T14, T32 | ⬜ |
 | [T16](tasks/T16-kiem-bang-chung.md) | Kiểm lại bằng chứng | T05, T15 | ⬜ |
 | [T17](tasks/T17-ai-phan-bien.md) | AI phản biện | T16 | ⬜ |
 | [T18](tasks/T18-adapter-openrouter.md) | Adapter OpenRouter và chuyển dự phòng | T14 | ⬜ |
 | [T19](tasks/T19-adapter-claude-code.md) | Adapter Claude Code dùng OAuth | T14 | ⬜ |
-| [T20](tasks/T20-bo-danh-gia.md) | Bộ đánh giá chất lượng phân tích | T16 | ⬜ |
+| [T20](tasks/T20-bo-danh-gia.md) | Bộ đánh giá chất lượng phân tích | T16, T32 | ⬜ |
+| [T32](tasks/T32-moc-holmesgpt.md) | Đo mốc bằng HolmesGPT | T02 | ⬜ |
 
 ## M3. Resolve
 
@@ -111,6 +112,7 @@ flowchart LR
     T18
     T19
     T20
+    T32
   end
   subgraph M3[M3. Resolve]
     T21
@@ -150,12 +152,15 @@ flowchart LR
   T13 --> T14
   T12 --> T15
   T14 --> T15
+  T32 --> T15
   T05 --> T16
   T15 --> T16
   T16 --> T17
   T14 --> T18
   T14 --> T19
   T16 --> T20
+  T32 --> T20
+  T02 --> T32
   T04 --> T21
   T05 --> T21
   T17 --> T22
@@ -185,6 +190,7 @@ Làm song song được:
 - Sau T01: T02 và T05.
 - Sau T02: T03 và T04.
 - T10 và T11 (log bất thường) tách khỏi đường chính, chậm lại cũng không chặn việc khác. Nên bắt đầu T10 sớm vì phần học cần thời gian chạy.
+- T32 (đo mốc HolmesGPT) làm được ngay sau T02, song song với M1.
 - T18, T19 và T20 độc lập với nhau.
 - T21 không cần chờ Analysis, làm được ngay sau T04 và T05.
 

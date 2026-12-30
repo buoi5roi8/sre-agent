@@ -31,6 +31,7 @@ Chốt ngày 2026-12-30. Khi đổi một quyết định, sửa ngay dòng tư�
 | D23 | Lên prod | 4 nấc: Observe, Shadow, Approve, Auto | Xem [policy](policy.md#bốn-nấc-vận-hành) |
 | D24 | Nơi diễn tập | kind, sau đó là cluster staging | |
 | D25 | Theo dõi việc | File trong repo | Bảng tiến độ ở [plan.md](plan.md) |
+| D26 | Hướng làm | Tự xây như kế hoạch, đo HolmesGPT làm mốc trước khi viết phần Analysis | Thêm T32. Kết quả có thể đổi cách làm T14 và T15 |
 
 ## Mặc định tôi đặt, chờ bạn xác nhận
 
@@ -49,6 +50,7 @@ Các giá trị này chưa được hỏi trực tiếp. Tất cả đều là c
 | M09 | Tối đa 2 vòng phân tích mỗi sự cố | |
 | M10 | Báo cáo bằng tiếng Việt | |
 | M11 | Agent chính và AI phản biện dùng model mạnh; các subagent đọc dữ liệu dùng model rẻ hơn | Phần đọc dữ liệu tốn token nhiều nhất nhưng dễ hơn |
+| M12 | Không cài HolmesGPT hay kagent vào prod, chỉ lấy ý tưởng và bộ test | Xem [phần dưới](#học-gì-từ-holmesgpt-và-kagent) |
 
 ## Hai cách dùng gói Claude
 
@@ -71,10 +73,36 @@ Nguồn:
 
 ## Khác gì so với Versus
 
+Theo sách và [README của Versus](https://github.com/VersusControl/versus-incident) ngày 2026-12-30.
+
 | | Versus | sre-agent |
 |---|---|---|
-| Detect | Log bất thường là chính | Alertmanager và Kubernetes events là chính, log bất thường bổ sung |
-| Analysis | Một lần gọi AI trên mẫu log | Nhiều subagent đọc metrics, logs, trạng thái Kubernetes và lịch sử deploy |
-| Resolve | Không có. Sách nói thẳng phần tự sửa "is mostly not here yet" | Có, trong danh sách hành động và lớp chặn của Kubernetes |
-| Validate | Không có | Theo dõi 10 phút, rollback nếu xấu đi |
-| Hạ tầng | Redis, web UI | SQLite, Telegram |
+| Detect | Log bất thường, webhook (có Alertmanager), bản đồ Kubernetes chỉ đọc | Alertmanager và Kubernetes events là chính, log bất thường bổ sung |
+| Analysis | Theo sách: một lần gọi AI trên mẫu log. Nguồn metrics và traces chỉ có ở bản Enterprise | Nhiều subagent đọc metrics, logs, trạng thái Kubernetes và lịch sử deploy |
+| Resolve | Không có. README ghi "It never changes anything in the cluster" | Có, trong danh sách hành động và lớp chặn của Kubernetes |
+| Validate | README không nhắc tới | Theo dõi 10 phút, rollback nếu xấu đi |
+| Hạ tầng | File hoặc PostgreSQL, web UI | SQLite, Telegram |
+
+## Học gì từ HolmesGPT và kagent
+
+Đọc mã nguồn ngày 2026-12-30: HolmesGPT `0df5364`, kagent `4eee234`, kagent-tools bản `main`. Cả ba dùng giấy phép Apache 2.0, nên phần nào chép về phải giữ ghi công. HolmesGPT đã được chạy thử với API server, Prometheus và Loki thật, nhưng **AI là bản giả lập**, nên chưa biết gì về chất lượng phân tích. kagent chỉ đọc mã, chưa chạy.
+
+**Vì sao không dùng thẳng**
+
+| | HolmesGPT | kagent |
+|---|---|---|
+| Hợp ở chỗ | Trả về mọi lời gọi công cụ kèm tham số và kết quả. Chạy lại thử một query PromQL và một query LogQL ra đúng kết quả cũ | Viết bằng Go, có bước duyệt cho từng công cụ |
+| Vướng ở chỗ | Gửi nguyên văn mật khẩu trong `env` và trong log cho AI. Không thấy trần chi phí theo sự cố, chỉ có trần số bước. Thêm một dịch vụ Python, chart mặc định xin 2 GB RAM | Bản 1.x bắt buộc có Substrate, PostgreSQL và kho snapshot. Chart kagent-tools mặc định cấp toàn quyền trên cluster (`rbac.readOnly: false`) |
+| OAuth của gói Claude | Tài liệu không hướng dẫn, chưa thử | Harness Claude Code chỉ nhận API key hoặc Bedrock |
+
+**Lấy về**
+
+| Ý tưởng | Nguồn | Dùng ở |
+|---|---|---|
+| Kịch bản lỗi có đáp án (293 ca, 108 ca gắn nhãn `kubernetes`) | HolmesGPT | T02, T20, T32 |
+| Chia đối tượng thành bị ảnh hưởng, đã kiểm và khoẻ, thay đổi vì lý do khác, chưa kiểm | HolmesGPT | T15 |
+| Không chạy lại lời gọi công cụ giống hệt | HolmesGPT | T14 |
+| Một agent có đủ công cụ, không có subagent, làm mốc so sánh | HolmesGPT | T15, T20 |
+| Cách điều khiển Claude Code từ Go | kagent | T19 |
+
+Bảng đo của chính HolmesGPT ([2026-11-04](https://github.com/HolmesGPT/holmesgpt/blob/master/docs/development/evaluations/history/results_20261104_150441.md), 22 ca, mỗi ca chạy một lần): model tốt nhất đúng 22/22. Trong nhóm model Claude, bản đạt cao nhất đúng 21/22, tốn trung bình 0,20 USD và cao nhất 0,45 USD mỗi ca. Vì vậy trần 1,5 USD mỗi sự cố ở M01 có vẻ đủ cho bốn subagent, nhưng cần đo lại.

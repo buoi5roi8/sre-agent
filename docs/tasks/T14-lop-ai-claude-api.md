@@ -12,6 +12,7 @@ Chạy được một vai AI có công cụ và nhận về JSON đúng dạng, 
 - Adapter gọi thẳng Claude API bằng SDK Go chính thức, có prompt caching.
 - Tính tiền từng lần gọi, trần theo sự cố, ngày, tháng, lưu trong SQLite của controller.
 - Kiểm JSON theo schema ở phía mình, từ chối bản không hợp lệ.
+- AI gọi lại đúng một công cụ với đúng tham số cũ thì không chạy lại, chỉ nhắc AI đổi hướng.
 
 ## Không làm ở đây
 

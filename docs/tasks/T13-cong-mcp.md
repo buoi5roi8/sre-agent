@@ -9,7 +9,8 @@ Mọi dữ liệu AI nhìn thấy đều đi qua một chỗ kiểm soát đư�
 ## Phạm vi
 
 - Một MCP server đứng trước hai server kia, chỉ mở các công cụ đã chọn ở T03, chia theo từng vai.
-- Che secret trên mọi kết quả, cắt theo giới hạn kích thước, giới hạn khoảng thời gian query.
+- Che secret trên mọi kết quả, kể cả giá trị `env` trong manifest và mật khẩu trong URL kết nối nằm trong log.
+- Cắt theo giới hạn kích thước, giới hạn khoảng thời gian query.
 - Ghi nhật ký từng lời gọi kèm mã sự cố.
 - Chỉ nhận kết nối từ analyst và controller.
 
